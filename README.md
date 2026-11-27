@@ -47,25 +47,47 @@ ill add more features as i get to know about them from learning and pranjal will
 
 # Instructions
 
-tho i would not recommend running this rn as it is just a black screen + some text + a red box (for testing the display)
-if you do want to test anyways you can do 
+## Run the release image (no clone, no build)
+
+You only need QEMU and three downloads. Run this in an empty folder:
 
 ```
-make # sets up everything required
-make run # builds an image with separate esp and runs the image with qemu
-```
+# 1. install QEMU (need version 8 or newer, see notes)
+sudo apt install qemu-system-x86      # Debian / Ubuntu. Fedora: dnf install qemu-system-x86. Arch: pacman -S qemu-system-x86. macOS: brew install qemu
 
-or alternatively you can use the img and ovmf files i provide in 
-```
+# 2. download the UEFI firmware and the release image
+curl -LO https://raw.githubusercontent.com/BeanieMen/BeanieOS/main/OVMF_CODE.4m.fd
+curl -LO https://raw.githubusercontent.com/BeanieMen/BeanieOS/main/OVMF_VARS.4m.fd
+curl -LO https://github.com/BeanieMen/BeanieOS/releases/latest/download/beanieos.img
+
+# 3. run it (from the same folder)
 qemu-system-x86_64 \
+	-machine q35 \
 	-drive if=pflash,format=raw,readonly=on,file=OVMF_CODE.4m.fd \
 	-drive if=pflash,format=raw,file=OVMF_VARS.4m.fd \
 	-drive format=raw,file=beanieos.img \
 	-m 512 \
+	-serial stdio \
 	-display sdl
 ```
 
-it might ask for installing toolchains. this project ONLY works with `cargo +nightly` so ig youre planning to run install all toolchains with cargo nightly please
+Notes:
+- Tested: these exact downloads and flags, with QEMU 8.2.2, boot to the BeanieOS shell prompt (`/$`).
+- Use QEMU 8 or newer. With QEMU 6.2 (what `apt` installs on Ubuntu 22.04) these firmware files never initialised the display in testing. Ubuntu 24.04 ships QEMU 8.2.
+- `-machine q35` is required. On QEMU's default machine the kernel boots but logs `storage: no disk attached`.
+- Without KVM, boot takes a minute or two. On Linux add `-enable-kvm -cpu host` if `/dev/kvm` is writable. If `-display sdl` is not available in your build, use `-display gtk`.
+- QEMU writes to `OVMF_VARS.4m.fd`. Re-download it for a clean copy.
+
+## Build from source and run
+
+```
+git clone https://github.com/BeanieMen/BeanieOS.git
+cd BeanieOS
+make # sets up everything required
+make run # builds an image with separate esp and runs the image with qemu
+```
+
+`make run` uses the OVMF files in the repo root and the image `out/beanieos.img` (not a `beanieos.img` in the repo root). Building needs `cargo +nightly` (this project ONLY works with the nightly toolchain, `rust-toolchain.toml` pins it) and it might ask for installing toolchains.
 
 # Contributors
 
