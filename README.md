@@ -47,26 +47,24 @@ ill add more features as i get to know about them from learning and pranjal will
 
 # Instructions
 
-BeanieOS boots with UEFI, so QEMU needs OVMF firmware. Two ways to run it: a prebuilt release image with no clone (tested path, below), or build from source with `make run`.
-
 ## Run the release image (no clone, no build)
 
-Tested on Ubuntu 22.04 with QEMU 6.2 and the distro `ovmf` package. The release image booted to the BeanieOS shell prompt.
+You only need QEMU and three downloads. Run this in an empty folder:
 
 ```
-# 1. install QEMU and the OVMF firmware (Debian / Ubuntu)
-sudo apt install qemu-system-x86 ovmf
+# 1. install QEMU (need version 8 or newer, see notes)
+sudo apt install qemu-system-x86      # Debian / Ubuntu. Fedora: dnf install qemu-system-x86. Arch: pacman -S qemu-system-x86. macOS: brew install qemu
 
-# 2. in an empty folder, get the image and a writable copy of the firmware variables
-mkdir beanieos-run && cd beanieos-run
+# 2. download the UEFI firmware and the release image
+curl -LO https://raw.githubusercontent.com/BeanieMen/BeanieOS/main/OVMF_CODE.4m.fd
+curl -LO https://raw.githubusercontent.com/BeanieMen/BeanieOS/main/OVMF_VARS.4m.fd
 curl -LO https://github.com/BeanieMen/BeanieOS/releases/latest/download/beanieos.img
-cp /usr/share/OVMF/OVMF_VARS_4M.fd .
 
-# 3. run it
+# 3. run it (from the same folder)
 qemu-system-x86_64 \
 	-machine q35 \
-	-drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd \
-	-drive if=pflash,format=raw,file=OVMF_VARS_4M.fd \
+	-drive if=pflash,format=raw,readonly=on,file=OVMF_CODE.4m.fd \
+	-drive if=pflash,format=raw,file=OVMF_VARS.4m.fd \
 	-drive format=raw,file=beanieos.img \
 	-m 512 \
 	-serial stdio \
@@ -74,10 +72,11 @@ qemu-system-x86_64 \
 ```
 
 Notes:
-- `-machine q35` is required. On QEMU's default machine the kernel boots but logs `storage: no disk attached` and never reaches the shell.
-- Without KVM, boot takes a minute or two. On Linux add `-enable-kvm -cpu host` if `/dev/kvm` is writable. If `-display sdl` is not available in your QEMU build, use `-display gtk`.
-- On other distros install `qemu-system-x86_64` (Fedora `qemu-system-x86`, Arch `qemu-system-x86`, macOS `brew install qemu`) and the `edk2-ovmf` / `ovmf` package, then point the two `file=` paths at its `OVMF_CODE` and `OVMF_VARS` files (usually under `/usr/share/OVMF/` or `/usr/share/edk2/`). Only the Ubuntu files above were tested.
-- The repo also commits `OVMF_CODE.4m.fd` and `OVMF_VARS.4m.fd` in its root, and `make run` uses them. Using them with the release image under a very old QEMU (6.2) was not tested and did not initialise the display there, so on old QEMU prefer the distro firmware.
+- Tested: these exact downloads and flags, with QEMU 8.2.2, boot to the BeanieOS shell prompt (`/$`).
+- Use QEMU 8 or newer. With QEMU 6.2 (what `apt` installs on Ubuntu 22.04) these firmware files never initialised the display in testing. Ubuntu 24.04 ships QEMU 8.2.
+- `-machine q35` is required. On QEMU's default machine the kernel boots but logs `storage: no disk attached`.
+- Without KVM, boot takes a minute or two. On Linux add `-enable-kvm -cpu host` if `/dev/kvm` is writable. If `-display sdl` is not available in your build, use `-display gtk`.
+- QEMU writes to `OVMF_VARS.4m.fd`. Re-download it for a clean copy.
 
 ## Build from source and run
 
