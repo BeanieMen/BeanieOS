@@ -155,13 +155,17 @@ h3{
     color: rgb(220, 37, 37);
 }
 
-#welcome{
-    position: absolute;
-    top: 35px;
-    left: 35px;
-    
+.download-actions {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    flex-wrap: wrap;
+}
+
+#welcome {
+    height: 100px;
     width: auto;
-    height: 45px;
+    object-fit: contain;
     pointer-events: none;
     user-select: none;
 }
@@ -292,4 +296,8 @@ main::-moz-selection {
     .status {
         overflow-wrap: anywhere;
     }
+
+    #welcome {
+    height: 75px;
+}
 }
