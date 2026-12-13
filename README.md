@@ -47,20 +47,20 @@ ill add more features as i get to know about them from learning and pranjal will
 
 # Instructions
 
-## Run the release image (no clone, no build)
+## running the release image
 
-You only need QEMU and three downloads. Run this in an empty folder:
+no clone needed just qemu and 3 downloads in an empty folder
 
 ```
-# 1. install QEMU (need version 8 or newer, see notes)
-sudo apt install qemu-system-x86      # Debian / Ubuntu. Fedora: dnf install qemu-system-x86. Arch: pacman -S qemu-system-x86. macOS: brew install qemu
+# 1 get qemu
+sudo apt install qemu-system-x86      # debian/ubuntu. fedora: dnf install qemu-system-x86. arch: pacman -S qemu-system-x86. macos: brew install qemu
 
-# 2. download the UEFI firmware and the release image
+# 2 get the firmware and the image
 curl -LO https://raw.githubusercontent.com/BeanieMen/BeanieOS/main/OVMF_CODE.4m.fd
 curl -LO https://raw.githubusercontent.com/BeanieMen/BeanieOS/main/OVMF_VARS.4m.fd
 curl -LO https://github.com/BeanieMen/BeanieOS/releases/latest/download/beanieos.img
 
-# 3. run it (from the same folder)
+# 3 run it from the same folder
 qemu-system-x86_64 \
 	-machine q35 \
 	-drive if=pflash,format=raw,readonly=on,file=OVMF_CODE.4m.fd \
@@ -71,14 +71,16 @@ qemu-system-x86_64 \
 	-display sdl
 ```
 
-Notes:
-- Tested: these exact downloads and flags, with QEMU 8.2.2, boot to the BeanieOS shell prompt (`/$`).
-- Use QEMU 8 or newer. With QEMU 6.2 (what `apt` installs on Ubuntu 22.04) these firmware files never initialised the display in testing. Ubuntu 24.04 ships QEMU 8.2.
-- `-machine q35` is required. On QEMU's default machine the kernel boots but logs `storage: no disk attached`.
-- Without KVM, boot takes a minute or two. On Linux add `-enable-kvm -cpu host` if `/dev/kvm` is writable. If `-display sdl` is not available in your build, use `-display gtk`.
-- QEMU writes to `OVMF_VARS.4m.fd`. Re-download it for a clean copy.
+should drop you at the shell prompt after that
 
-## Build from source and run
+few things
+qemu 8 or newer older ones never got the display up with these firmware files
+dont drop `-machine q35` default machine boots and then logs `storage: no disk attached`
+no kvm means a minute or two before anything shows up it hasnt hung
+no `-display sdl` in your build use `-display gtk`
+OVMF_VARS.4m.fd gets written to so get it again for a clean one
+
+## building it yourself
 
 ```
 git clone https://github.com/BeanieMen/BeanieOS.git
@@ -87,7 +89,7 @@ make # sets up everything required
 make run # builds an image with separate esp and runs the image with qemu
 ```
 
-`make run` uses the OVMF files in the repo root and the image `out/beanieos.img` (not a `beanieos.img` in the repo root). Building needs `cargo +nightly` (this project ONLY works with the nightly toolchain, `rust-toolchain.toml` pins it) and it might ask for installing toolchains.
+`make run` uses the ovmf files in the repo root and the image at `out/beanieos.img` needs `cargo +nightly` rust-toolchain.toml pins it might ask you to install toolchains
 
 # Contributors
 
